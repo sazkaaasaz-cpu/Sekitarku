@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Sekitarku – Laundry, makanan, dan fotokopi terdekat di sekitar kampus</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Temukan laundry, makanan, dan fotokopi terdekat di sekitar kampus Tembalang, lengkap dengan harga dan status buka.">
+<meta name="theme-color" content="#0F766E">
+
+<!-- ====== ANALYTICS: tempel script Microsoft Clarity / GA4 kamu di sini ======
+<script type="text/javascript">
+(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","ISI_ID_CLARITY");
+</script>
+-->
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" defer></script>
+
+<style>
+:root{--teal:#0F766E;--teal-d:#0A524D;--ink:#10272A;--muted:#52666A;--bg:#F3F7F6;--line:#D5E2DF;--amber:#F59E0B;--ok:#15803D;--okbg:#DCFCE7;--no:#B91C1C;--nobg:#FEE2E2}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 "Plus Jakarta Sans",system-ui,sans-serif}
+h1,h2{margin:0;letter-spacing:-.02em;line-height:1.15}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+.top{background:var(--teal);color:#fff;position:sticky;top:0;z-index:10}
+.top .wrap{display:flex;align-items:center;gap:8px;height:58px}
+.logo{font-weight:800;font-size:20px;display:flex;align-items:center;gap:8px;margin-right:auto}
+.logo i{width:14px;height:14px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--amber)}
+.tb{background:rgba(255,255,255,.16);border:0;color:#fff;border-radius:10px;padding:7px 12px;font-weight:700;font-size:14px}
+.tb:hover{background:rgba(255,255,255,.28)}
+.tb.add{background:var(--amber);color:var(--ink)}
+.hero{background:var(--teal);color:#fff;padding:4px 0 22px}
+.hero h1{font-size:clamp(24px,5vw,32px);font-weight:800}
+.hero p{margin:6px 0 14px;opacity:.92}
+.search{width:100%;padding:14px 16px;border:0;border-radius:12px;font-size:16px;color:var(--ink)}
+.loc{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:14px 0 4px;font-size:14px;color:var(--muted)}
+.lk{background:none;border:0;color:var(--teal);font-weight:700;padding:0;text-decoration:underline}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:8px 0;scrollbar-width:none}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font-weight:700;font-size:14px;white-space:nowrap}
+.chip.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;font-size:14px}
+.ctl select{padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.ctl .sp{margin-left:auto;color:var(--muted)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:#fff;padding:6px 12px;font-weight:700}
+.seg button.on{background:var(--ink);color:#fff}
+.it{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px;cursor:pointer}
+.it:hover{border-color:var(--teal)}
+.ib{flex:1;min-width:0}
+.ib b{display:block;font-size:17px}
+.ib small{display:block;color:var(--muted);font-size:14px}
+.st.o{color:var(--ok);font-weight:700}.st.c{color:var(--no);font-weight:700}
+.fv{border:0;background:none;font-size:24px;color:#C5D3D0;padding:4px 8px}
+.fv.on{color:#E11D48}
+.empty{background:#fff;border:1px dashed var(--line);border-radius:14px;padding:28px;text-align:center;color:var(--muted)}
+.empty button{background:none;border:0;color:var(--teal);font-weight:700;text-decoration:underline}
+#map{height:62vh;min-height:360px;border-radius:14px;border:1px solid var(--line)}
+.note{font-size:13px;color:var(--muted);background:#FEF3C7;border-radius:10px;padding:8px 12px;margin:6px 0 14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;background:var(--teal);color:#fff;border:2px solid var(--teal);border-radius:12px;padding:11px 18px;font-weight:700;text-decoration:none}
+.btn:hover{background:var(--teal-d)}
+.btn.g{background:#fff;color:var(--teal)}
+.btn.w{background:#25D366;border-color:#25D366;color:#073B1A}
+.b{font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px}
+.b.o{background:var(--okbg);color:var(--ok)}.b.c{background:var(--nobg);color:var(--no)}
+dialog{border:0;border-radius:20px;padding:0;width:min(520px,calc(100% - 24px));max-height:90vh;color:var(--ink)}
+dialog::backdrop{background:rgba(16,39,42,.55)}
+#dc{padding:22px;position:relative}
+#dc h2{font-size:24px;padding-right:36px}
+.x{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:0;background:var(--bg);font-size:22px;line-height:1}
+.meta{color:var(--muted);margin:6px 0 14px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.box{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:12px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.row:last-child{border:0}.row b{color:var(--teal);white-space:nowrap}
+.tag{background:#FEF3C7;border-radius:8px;padding:6px 10px;font-size:13px;margin:0 0 10px}
+label{display:block;font-weight:700;font-size:14px;margin:12px 0 4px}
+dialog input,dialog select,dialog textarea,.mail input{width:100%;padding:11px 12px;border:2px solid var(--line);border-radius:10px;background:#fff}
+dialog input:focus,dialog select:focus,dialog textarea:focus{border-color:var(--teal);outline:none}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rp{border-bottom:1px solid var(--line);padding:12px 0}
+.rp small{color:var(--muted);display:block}
+.mini{border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 10px;font-weight:700;font-size:13px;margin:6px 6px 0 0}
+footer{margin-top:32px;padding:26px 0 40px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+.mail{display:flex;gap:8px;margin:10px 0 18px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50;max-width:90%}
+#toast.show{opacity:1}
+@media(max-width:480px){.tb span{display:none}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="logo"><i></i>Sekitarku</div>
+    <button class="tb" data-a="reports">Laporan <span id="rc"></span></button>
+    <button class="tb add" data-a="add">+ Tambah usaha</button>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <h1>Cari yang dekat dengan kampus, tanpa tanya sana-sini</h1>
+    <p>Laundry, makanan, dan fotokopi di sekitar Tembalang, lengkap dengan harga dan status buka.</p>
+    <input class="search" id="q" type="search" placeholder="Cari tempat atau layanan, misal: cuci setrika" aria-label="Cari tempat atau layanan">
+  </div>
+</div>
+
+<main class="wrap">
+  <div class="loc"><span id="locTxt"></span><button class="lk" data-a="geo" id="geoBtn">Pakai lokasiku</button></div>
+  <div class="chips" role="tablist">
+    <button class="chip on" data-a="cat" data-v="all">Semua</button>
+    <button class="chip" data-a="cat" data-v="makanan">Makanan</button>
+    <button class="chip" data-a="cat" data-v="laundry">Laundry</button>
+    <button class="chip" data-a="cat" data-v="fotokopi">Fotokopi/Print</button>
+    <button class="chip" data-a="cat" data-v="fav">♥ Favorit</button>
+  </div>
+  <div class="ctl">
+    <button class="chip" data-a="open" id="openBtn" aria-pressed="false">Buka saja</button>
+    <select id="sort" aria-label="Urutkan"><option value="dist">Terdekat</option><option value="price">Harga awal termurah</option><option value="name">Nama A–Z</option></select>
+    <span class="sp" id="cnt"></span>
+    <span class="seg"><button class="on" data-a="view" data-v="list">Daftar</button><button data-a="view" data-v="map">Peta</button></span>
+  </div>
+  <p class="note">Data tempat saat ini masih contoh. Masukkan usaha sungguhan lewat tombol “+ Tambah usaha”.</p>
+  <div id="list"></div>
+  <div id="map" hidden></div>
+
+  <footer>
+    <b style="color:var(--ink)">Kabari aku saat Sekitarku resmi rilis</b>
+    <form class="mail" id="mailF"><input type="email" name="email" placeholder="Email kamu" required aria-label="Email"><button class="btn" type="submit">Daftar</button></form>
+    © 2026 Sekitarku · Proyek startup, S1 Bisnis Digital FEB Undip · Nisazka Syaula H (12010223140013)
+  </footer>
+</main>
+
+<dialog id="dlg"><div id="dc"></div></dialog>
+<div id="toast" role="status"></div>
+
+<script>
+/* ===== Konfigurasi ===== */
+// Isi dengan endpoint Formspree agar laporan, usaha baru, dan email masuk ke inbox kamu.
+// Contoh: var FORM='https://formspree.io/f/abcdwxyz';
+var FORM='';
+
+/* ===== Data ===== */
+var CAT={makanan:'Makanan',laundry:'Laundry',fotokopi:'Fotokopi/Print'};
+var COL={makanan:'#F59E0B',laundry:'#0F766E',fotokopi:'#6366F1'};
+var C0={lat:-7.0513,lng:110.4381}; // titik pusat kampus Tembalang (perkiraan)
+function Z(id,n,c,dy,dx,a,tel,o,cl,p){return{id:id,n:n,c:c,lat:C0.lat+dy,lng:C0.lng+dx,a:a,tel:tel,o:o,cl:cl,p:p,u:'Data contoh'}}
+var SEED=[
+ Z('s1','Laundry Kilat Tembalang','laundry',-.0022,.0004,'Jl. Banjarsari Raya No. 12','0812-0000-0001',7,21,[['Cuci + setrika /kg',7000],['Cuci saja /kg',5000],['Express 6 jam /kg',10000]]),
+ Z('s2','Laundry Mahasiswa 24','laundry',.0054,.0006,'Jl. Banjarsari Selatan No. 5','0812-0000-0002',6,22,[['Cuci + setrika /kg',6500],['Cuci saja /kg',4500]]),
+ Z('s3','Bersih Wangi Laundry','laundry',.0006,.0082,'Jl. Tirto Agung No. 20','0812-0000-0003',8,17,[['Cuci + setrika /kg',7500],['Cuci saja /kg',5500]]),
+ Z('s4','Warung Bu Tini','makanan',.0016,0,'Jl. Banjarsari Raya No. 3','0812-0000-0004',6,20,[['Nasi ayam',12000],['Nasi telur',9000],['Es teh',3000]]),
+ Z('s5','Ayam Geprek Tembalang','makanan',0,-.0032,'Jl. Setia Budi No. 8','0812-0000-0005',10,22,[['Geprek + nasi',15000],['Geprek keju + nasi',19000],['Es jeruk',4000]]),
+ Z('s6','Soto Pak Dar','makanan',-.0064,.0005,'Jl. Tirto Agung No. 2','0812-0000-0006',6,14,[['Soto ayam',13000],['Nasi',4000]]),
+ Z('s7','Fotokopi Sinar','fotokopi',.0013,.0005,'Jl. Banjarsari Raya No. 1','0812-0000-0007',7.5,20,[['Fotokopi /lembar',300],['Print hitam putih /hal',500],['Jilid spiral',6000]]),
+ Z('s8','Print Kampus','fotokopi',-.001,.0037,'Jl. Setia Budi No. 15','0812-0000-0008',8,21,[['Print hitam putih /hal',500],['Print warna /hal',1500]]),
+ Z('s9','Copy Center Undip','fotokopi',.0072,.0001,'Jl. Prof. Soedarto No. 7','0812-0000-0009',8,16,[['Fotokopi /lembar',250],['Jilid lakban',3000]])
+];
+function ld(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+var user=ld('sk_u',[]),rep=ld('sk_r',[]),fav=ld('sk_f',[]);
+var S={q:'',cat:'all',open:false,sort:'dist',view:'list',pos:C0,geo:false};
+
+/* ===== Util ===== */
+function $(s){return document.querySelector(s)}
+function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function all(){return SEED.concat(user)}
+function find(id){return all().filter(function(m){return m.id===id})[0]}
+function hv(a,b,c,d){var r=Math.PI/180,x=(c-a)*r,y=(d-b)*r,k=Math.sin(x/2)*Math.sin(x/2)+Math.cos(a*r)*Math.cos(c*r)*Math.sin(y/2)*Math.sin(y/2);return 12742000*Math.asin(Math.sqrt(k))}
+function dist(m){return hv(S.pos.lat,S.pos.lng,m.lat,m.lng)}
+function fd(d){return d<1000?Math.round(d)+' m':(d/1000).toFixed(1).replace('.',',')+' km'}
+function rp(n){return 'Rp'+Number(n).toLocaleString('id-ID')}
+function hh(x){var h=Math.floor(x),m=Math.round((x-h)*60);return('0'+h).slice(-2)+'.'+('0'+m).slice(-2)}
+function openNow(m){var d=new Date(),t=d.getHours()+d.getMinutes()/60;return m.o<=m.cl?(t>=m.o&&t<m.cl):(t>=m.o||t<m.cl)}
+function mp(m){return m.p.length?Math.min.apply(null,m.p.map(function(x){return x[1]})):Infinity}
+function mpTxt(m){return m.p.length?'mulai '+rp(mp(m)):'harga belum diisi'}
+function toast(t){var e=$('#toast');e.textContent=t;e.className='show';clearTimeout(toast.t);toast.t=setTimeout(function(){e.className=''},3200)}
+function send(jenis,data){
+  if(!FORM)return Promise.resolve(false);
+  return fetch(FORM,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(Object.assign({jenis:jenis},data))}).then(function(r){return r.ok}).catch(function(){return false});
+}
+function dlgOpen(h){$('#dc').innerHTML=h;var d=$('#dlg');if(!d.open)d.showModal()}
+
+/* ===== Daftar ===== */
+function filtered(){
+  var q=S.q.toLowerCase();
+  var a=all().filter(function(m){
+    if(S.cat==='fav'){if(fav.indexOf(m.id)<0)return false}
+    else if(S.cat!=='all'&&m.c!==S.cat)return false;
+    if(S.open&&!openNow(m))return false;
+    if(q&&(m.n+' '+m.a+' '+CAT[m.c]+' '+m.p.map(function(x){return x[0]}).join(' ')).toLowerCase().indexOf(q)<0)return false;
+    return true;
+  });
+  a.forEach(function(m){m._d=dist(m)});
+  a.sort(S.sort==='dist'?function(x,y){return x._d-y._d}:S.sort==='price'?function(x,y){return mp(x)-mp(y)}:function(x,y){return x.n.localeCompare(y.n)});
+  return a;
+}
+function draw(){
+  var a=filtered(),h='';
+  $('#cnt').textContent=a.length+' tempat';
+  $('#locTxt').textContent=S.geo?'Jarak dihitung dari lokasimu':'Jarak dihitung dari Kampus Tembalang';
+  $('#geoBtn').textContent=S.geo?'Kembali ke kampus':'Pakai lokasiku';
+  $('#openBtn').classList.toggle('on',S.open);
+  $('#openBtn').textContent=(S.open?'✓ ':'')+'Buka saja';
+  $('#openBtn').setAttribute('aria-pressed',S.open);
+  document.querySelectorAll('[data-a=cat]').forEach(function(b){b.classList.toggle('on',b.dataset.v===S.cat)});
+  document.querySelectorAll('[data-a=view]').forEach(function(b){b.classList.toggle('on',b.dataset.v===S.view)});
+  var n=rep.filter(function(r){return!r.done}).length;$('#rc').textContent=n?'('+n+')':'';
+  if(!a.length)h='<div class="empty">Tidak ada tempat yang cocok. Ubah filter atau <button data-a="add">tambahkan usaha</button>.</div>';
+  a.forEach(function(m){
+    var o=openNow(m);
+    h+='<article class="it" data-a="det" data-id="'+m.id+'" tabindex="0"><div class="ib"><b>'+esc(m.n)+'</b><small>'+CAT[m.c]+' · '+fd(m._d)+' · '+mpTxt(m)+'</small><small class="st '+(o?'o':'c')+'">'+(o?'Buka · tutup '+hh(m.cl):'Tutup · buka '+hh(m.o))+'</small></div><button class="fv'+(fav.indexOf(m.id)>=0?' on':'')+'" data-a="fav" data-id="'+m.id+'" aria-label="Favorit">♥</button></article>';
+  });
+  $('#list').innerHTML=h;
+  $('#list').hidden=S.view==='map';$('#map').hidden=S.view!=='map';
+  if(S.view==='map')drawMap(a);
+}
+
+/* ===== Peta ===== */
+var map,lay;
+function drawMap(a){
+  if(!window.L){$('#map').innerHTML='<div class="empty">Peta belum bisa dimuat. Periksa koneksi internetmu.</div>';return}
+  if(!map){
+    map=L.map('map').setView([S.pos.lat,S.pos.lng],15);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+    lay=L.layerGroup().addTo(map);
+  }
+  lay.clearLayers();
+  L.circleMarker([S.pos.lat,S.pos.lng],{radius:8,color:'#fff',weight:2,fillColor:'#10272A',fillOpacity:1}).addTo(lay).bindTooltip(S.geo?'Lokasimu':'Kampus Tembalang');
+  a.forEach(function(m){
+    L.circleMarker([m.lat,m.lng],{radius:10,color:'#fff',weight:2,fillColor:COL[m.c],fillOpacity:1}).addTo(lay)
+     .bindPopup('<b>'+esc(m.n)+'</b><br>'+(openNow(m)?'Buka':'Tutup')+' · '+fd(m._d)+'<br><button class="mini" data-a="det" data-id="'+m.id+'">Lihat detail</button>');
+  });
+  map.setView([S.pos.lat,S.pos.lng],15);
+  setTimeout(function(){map.invalidateSize()},60);
+}
+
+/* ===== Detail ===== */
+function det(id){
+  var m=find(id);if(!m)return;
+  var o=openNow(m),f=fav.indexOf(id)>=0,n=rep.filter(function(r){return r.mid===id&&!r.done}).length;
+  var wa=String(m.tel||'').replace(/\D/g,'').replace(/^0/,'62');
+  var h='<button class="x" data-a="close" aria-label="Tutup">×</button><h2>'+esc(m.n)+'</h2>'+
+   '<p class="meta">'+CAT[m.c]+' · '+fd(dist(m))+(S.geo?' dari lokasimu':' dari kampus')+' <span class="b '+(o?'o':'c')+'">'+(o?'Buka':'Tutup')+'</span></p>'+
+   (m.custom?'<p class="tag">Ditambahkan pengguna. Belum diverifikasi admin.</p>':'')+
+   (n?'<p class="tag">'+n+' laporan perbaikan info sedang menunggu pemeriksaan.</p>':'')+
+   '<div class="acts"><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination='+m.lat+','+m.lng+'">Petunjuk arah</a>'+
+   (m.tel?'<a class="btn g" href="tel:'+esc(m.tel.replace(/[^\d+]/g,''))+'">Telepon</a><a class="btn w" target="_blank" rel="noopener" href="https://wa.me/'+wa+'">WhatsApp</a>':'')+
+   '<button class="btn g" data-a="fav" data-id="'+id+'" data-keep="1">'+(f?'♥ Tersimpan':'♡ Simpan')+'</button></div>'+
+   '<div class="box"><b>Daftar harga</b>'+(m.p.length?m.p.map(function(p){return'<div class="row"><span>'+esc(p[0])+'</span><b>'+rp(p[1])+'</b></div>'}).join(''):'<p class="meta">Belum ada harga.</p>')+'</div>'+
+   '<div class="box"><div class="row"><span>Jam buka</span><b style="color:inherit">'+hh(m.o)+'–'+hh(m.cl)+'</b></div><div class="row"><span>Alamat</span><span style="text-align:right">'+esc(m.a)+'</span></div><div class="row"><span>Diperbarui</span><span>'+esc(m.u)+'</span></div></div>'+
+   '<button class="btn g" style="width:100%" data-a="rpt" data-id="'+id+'">⚠ Ada info yang salah? Laporkan</button>';
+  dlgOpen(h);
+}
+
+/* ===== Laporan ===== */
+function rptForm(id){
+  var m=find(id);
+  dlgOpen('<button class="x" data-a="close" aria-label="Tutup">×</button><h2>Laporkan informasi</h2><p class="meta">'+esc(m.n)+'. Tanpa perlu login.</p>'+
+   '<form id="rptF" data-id="'+id+'"><label for="jm">Jenis masalah</label><select id="jm" name="jenis"><option>Harga berbeda</option><option>Tempat tutup permanen</option><option>Jam buka berbeda</option><option>Lokasi tidak sesuai</option><option>Lainnya</option></select>'+
+   '<label for="ct">Catatan</label><textarea id="ct" name="catatan" rows="4" required placeholder="Contoh: harga cuci setrika sekarang Rp8.000/kg"></textarea>'+
+   '<button class="btn" style="width:100%;margin-top:16px" type="submit">Kirim laporan</button></form>');
+}
+function repList(){
+  var h='<button class="x" data-a="close" aria-label="Tutup">×</button><h2>Laporan masuk</h2><p class="meta">Tersimpan di perangkat ini. Admin bisa memeriksa dan menandai selesai.</p>';
+  if(!rep.length)h+='<div class="empty">Belum ada laporan.</div>';
+  rep.slice().reverse().forEach(function(r){
+    h+='<div class="rp"><b>'+esc(r.name)+'</b> <span class="b '+(r.done?'o':'c')+'">'+(r.done?'Selesai':'Menunggu')+'</span><small>'+esc(r.jenis)+' · '+esc(r.t)+'</small><div>'+esc(r.catatan)+'</div>'+
+     (r.done?'':'<button class="mini" data-a="done" data-id="'+r.id+'">Tandai selesai</button>')+'<button class="mini" data-a="delr" data-id="'+r.id+'">Hapus</button></div>';
+  });
+  h+='<button class="mini" style="margin-top:14px" data-a="reset">Hapus semua data buatan pengguna</button>';
+  dlgOpen(h);
+}
+
+/* ===== Tambah usaha ===== */
+function addForm(){
+  dlgOpen('<button class="x" data-a="close" aria-label="Tutup">×</button><h2>Tambah usaha</h2><p class="meta">Usaha yang kamu tambahkan langsung muncul di daftar dengan label belum diverifikasi.</p>'+
+   '<form id="addF"><label for="an">Nama usaha</label><input id="an" name="nama" required maxlength="60">'+
+   '<label for="ac">Kategori</label><select id="ac" name="kategori"><option value="makanan">Makanan</option><option value="laundry">Laundry</option><option value="fotokopi">Fotokopi/Print</option></select>'+
+   '<label for="aa">Alamat</label><input id="aa" name="alamat" required>'+
+   '<label for="at">Nomor telepon/WhatsApp</label><input id="at" name="tel" type="tel" placeholder="0812xxxxxxx">'+
+   '<div class="two"><div><label for="ao">Buka</label><input id="ao" name="buka" type="time" value="08:00" required></div><div><label for="acl">Tutup</label><input id="acl" name="tutup" type="time" value="21:00" required></div></div>'+
+   '<label for="ap">Daftar harga (satu baris per item, format: nama | harga)</label><textarea id="ap" name="harga" rows="4" placeholder="Cuci + setrika /kg | 7000"></textarea>'+
+   '<div class="two"><div><label for="la">Latitude</label><input id="la" name="lat" type="number" step="any" required value="'+S.pos.lat.toFixed(6)+'"></div><div><label for="lo">Longitude</label><input id="lo" name="lng" type="number" step="any" required value="'+S.pos.lng.toFixed(6)+'"></div></div>'+
+   '<button type="button" class="mini" data-a="here">Pakai lokasiku sekarang</button>'+
+   '<button class="btn" style="width:100%;margin-top:16px" type="submit">Simpan usaha</button></form>');
+}
+
+/* ===== Aksi ===== */
+function geo(){
+  if(S.geo){S.pos=C0;S.geo=false;draw();return}
+  if(!navigator.geolocation){toast('Browser tidak mendukung lokasi.');return}
+  toast('Mencari lokasimu…');
+  navigator.geolocation.getCurrentPosition(function(p){S.pos={lat:p.coords.latitude,lng:p.coords.longitude};S.geo=true;draw();toast('Lokasi ditemukan.')},
+   function(){toast('Izin lokasi ditolak. Memakai Kampus Tembalang.')},{timeout:10000,maximumAge:60000});
+}
+document.addEventListener('click',function(e){
+  var t=e.target.closest('[data-a]');if(!t)return;var a=t.dataset.a,id=t.dataset.id;
+  if(a==='cat'){S.cat=t.dataset.v;draw()}
+  else if(a==='open'){S.open=!S.open;draw()}
+  else if(a==='view'){S.view=t.dataset.v;draw()}
+  else if(a==='geo')geo();
+  else if(a==='det')det(id);
+  else if(a==='fav'){var i=fav.indexOf(id);if(i<0)fav.push(id);else fav.splice(i,1);sv('sk_f',fav);draw();if(t.dataset.keep)det(id)}
+  else if(a==='close')$('#dlg').close();
+  else if(a==='rpt')rptForm(id);
+  else if(a==='reports')repList();
+  else if(a==='add')addForm();
+  else if(a==='done'){rep.forEach(function(r){if(r.id===id)r.done=true});sv('sk_r',rep);repList();draw()}
+  else if(a==='delr'){rep=rep.filter(function(r){return r.id!==id});sv('sk_r',rep);repList();draw()}
+  else if(a==='reset'){if(confirm('Hapus semua usaha tambahan, laporan, dan favorit di perangkat ini?')){user=[];rep=[];fav=[];sv('sk_u',user);sv('sk_r',rep);sv('sk_f',fav);$('#dlg').close();draw();toast('Data dihapus.')}}
+  else if(a==='here'){
+    if(!navigator.geolocation){toast('Browser tidak mendukung lokasi.');return}
+    navigator.geolocation.getCurrentPosition(function(p){$('#la').value=p.coords.latitude.toFixed(6);$('#lo').value=p.coords.longitude.toFixed(6);toast('Koordinat diisi dari lokasimu.')},function(){toast('Izin lokasi ditolak.')});
+  }
+});
+document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('it'))det(e.target.dataset.id)});
+$('#dlg').addEventListener('click',function(e){if(e.target===this)this.close()});
+$('#q').addEventListener('input',function(){S.q=this.value.trim();draw()});
+$('#sort').addEventListener('change',function(){S.sort=this.value;draw()});
+
+document.addEventListener('submit',function(e){
+  var f=e.target;e.preventDefault();
+  var tgl=new Date().toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'});
+  if(f.id==='rptF'){
+    var m=find(f.dataset.id),d=new FormData(f);
+    var r={id:'r'+Date.now(),mid:m.id,name:m.n,jenis:d.get('jenis'),catatan:d.get('catatan'),t:tgl,done:false};
+    rep.push(r);sv('sk_r',rep);send('laporan',r);$('#dlg').close();draw();toast('Terima kasih! Laporanmu diterima admin.');
+  }else if(f.id==='addF'){
+    var d=new FormData(f),tp=function(v){var p=v.split(':');return+p[0]+p[1]/60};
+    var pr=String(d.get('harga')).split('\n').map(function(l){var p=l.split('|');var n=parseInt((p[1]||'').replace(/\D/g,''),10);return p[0].trim()&&n?[p[0].trim(),n]:null}).filter(Boolean);
+    var m={id:'u'+Date.now(),n:d.get('nama').trim(),c:d.get('kategori'),lat:+d.get('lat'),lng:+d.get('lng'),a:d.get('alamat').trim(),tel:d.get('tel').trim(),o:tp(d.get('buka')),cl:tp(d.get('tutup')),p:pr,u:tgl,custom:1};
+    user.push(m);sv('sk_u',user);send('usaha-baru',m);$('#dlg').close();S.cat='all';S.q='';$('#q').value='';draw();toast('Usaha ditambahkan.');
+  }else if(f.id==='mailF'){
+    var em=new FormData(f).get('email');
+    send('waitlist',{email:em}).then(function(ok){f.reset();toast(ok?'Terima kasih! Kamu masuk daftar kabar rilis.':'Formulir belum dihubungkan (isi FORM di kode).')});
+  }
+});
+draw();
+</script>
+</body>
+</html>
